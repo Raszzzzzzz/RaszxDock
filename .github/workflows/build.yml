@@ -6,9 +6,13 @@ on:
   pull_request:
   workflow_dispatch:   # bisa dijalankan manual dari tab Actions
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Ambil kode
         uses: actions/checkout@v4
@@ -21,6 +25,8 @@ jobs:
 
       - name: Pasang Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Pasang Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -28,7 +34,7 @@ jobs:
           gradle-version: 8.9
 
       - name: Build APK debug
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace --no-daemon
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
@@ -36,4 +42,14 @@ jobs:
           name: RaszxDock-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Unggah laporan error (jika gagal)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            app/build/reports/**
+            app/build/outputs/logs/**
+          if-no-files-found: ignore
           
