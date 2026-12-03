@@ -2,31 +2,38 @@ name: Build APK
 
 on:
   push:
-  workflow_dispatch:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:   # bisa dijalankan manual dari tab Actions
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Ambil kode
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Pasang JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Pasang Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Pasang Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: 8.9
 
-      - name: Ekstrak proyek
-        run: unzip -q project.zip -d app_src
+      - name: Build APK debug
+        run: gradle assembleDebug --stacktrace
 
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon
-        working-directory: app_src
-
-      - uses: actions/upload-artifact@v4
+      - name: Unggah APK
+        uses: actions/upload-artifact@v4
         with:
-          name: FloatingBubble-APK
-          path: app_src/app/build/outputs/apk/debug/*.apk
+          name: RaszxDock-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
