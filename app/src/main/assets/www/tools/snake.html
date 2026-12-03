@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="row"><b id="sc">Skor 0</b><b id="hi" class="c">Terbaik 0</b><button class="f0" id="rs">Ulang</button></div>
+<canvas id="c" style="display:block;margin:8px auto;border-radius:12px;background:#0f172a;touch-action:none"></canvas>
+<div class="grid g3" style="width:min(210px,100%);margin:0 auto"><span></span><button data-d="u">▲</button><span></span><button data-d="l">◀</button><button data-d="d">▼</button><button data-d="r">▶</button></div>
+<script>
+const cv=$('#c'),cx=cv.getContext('2d'),GN=15,W=Math.min(300,innerWidth-24);cv.width=cv.height=W;const G=W/GN;
+let sn,dir,nd,food,score,run,tm,best=store.get('snake',0);$('#hi').textContent='Terbaik '+best;
+function init(){sn=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];dir=nd={x:1,y:0};score=0;run=true;place();clearInterval(tm);tm=setInterval(step,140);$('#sc').textContent='Skor 0';draw();}
+function place(){do{food={x:Math.floor(Math.random()*GN),y:Math.floor(Math.random()*GN)};}while(sn.some(s=>s.x===food.x&&s.y===food.y));}
+function step(){if(!run)return;dir=nd;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+ if(h.x<0||h.y<0||h.x>=GN||h.y>=GN||sn.some(s=>s.x===h.x&&s.y===h.y)){run=false;vib(120);if(score>best){best=score;store.set('snake',best);$('#hi').textContent='Terbaik '+best;}draw();return;}
+ sn.unshift(h);if(h.x===food.x&&h.y===food.y){score++;$('#sc').textContent='Skor '+score;place();}else sn.pop();draw();}
+function draw(){cx.fillStyle='#0f172a';cx.fillRect(0,0,W,W);cx.fillStyle='#FB7185';cx.beginPath();cx.arc((food.x+.5)*G,(food.y+.5)*G,G*.38,0,7);cx.fill();
+ sn.forEach((s,i)=>{cx.fillStyle=i?'#5EEAD4':'#A7F3D0';cx.fillRect(s.x*G+1,s.y*G+1,G-2,G-2);});
+ if(!run){cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,0,W,W);cx.fillStyle='#fff';cx.font='bold 20px sans-serif';cx.textAlign='center';cx.fillText('Game over — ketuk Ulang',W/2,W/2);}}
+const D={u:{x:0,y:-1},d:{x:0,y:1},l:{x:-1,y:0},r:{x:1,y:0}};
+function turn(k){const n=D[k];if(n.x+dir.x!==0||n.y+dir.y!==0)nd=n;}
+$$('[data-d]').forEach(b=>b.onclick=()=>turn(b.dataset.d));$('#rs').onclick=init;
+let sx,sy;cv.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;};
+cv.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<12&&Math.abs(dy)<12)return;turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'));};
+init();
+</script></body></html>

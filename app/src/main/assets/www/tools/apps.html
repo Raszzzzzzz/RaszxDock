@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<input id="q" placeholder="Cari aplikasi…"><div id="l" class="mt"></div>
+<script>
+const apps=J(nb('getApps'),[]);
+function render(){const q=$('#q').value.toLowerCase();const l=apps.filter(a=>a.name.toLowerCase().includes(q));
+$('#l').innerHTML=l.length?l.map(a=>'<div class="item row" data-p="'+esc(a.pkg)+'"><div class="f0" style="width:36px;height:36px;border-radius:11px;background:hsl('+([...a.name].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0))+' 65% 70%);color:#0B1020;display:grid;place-items:center;font-weight:800">'+esc(a.name[0].toUpperCase())+'</div><div style="flex:1;min-width:0"><b>'+esc(a.name)+'</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis">'+esc(a.pkg)+'</div></div></div>').join(''):'<div class="muted c">Tidak ada aplikasi.</div>';
+$$('#l .item').forEach(e=>e.onclick=()=>{nb('launchApp',e.dataset.p);});}
+$('#q').oninput=render;render();
+</script></body></html>

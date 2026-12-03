@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="row c"><span>Kamu (X): <b id="w">0</b></span><span>Seri: <b id="d">0</b></span><span>Komputer (O): <b id="l">0</b></span></div>
+<div id="b" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px auto;width:min(260px,100%)"></div>
+<div id="msg" class="c h">Giliran kamu</div><button id="rs" style="width:100%">Main lagi</button>
+<script>
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let b,over,sc=store.get('ttt',{w:0,d:0,l:0});
+const win=(s)=>{for(const[a,x,y]of L)if(s[a]&&s[a]===s[x]&&s[a]===s[y])return s[a];return s.includes('')?null:'d';};
+function mm(s,p){const r=win(s);if(r==='O')return 1;if(r==='X')return -1;if(r==='d')return 0;let best=p==='O'?-2:2;
+ for(let i=0;i<9;i++)if(!s[i]){s[i]=p;const v=mm(s,p==='O'?'X':'O');s[i]='';best=p==='O'?Math.max(best,v):Math.min(best,v);}return best;}
+function ai(){let bi=-1,bv=-2;for(let i=0;i<9;i++)if(!b[i]){b[i]='O';const v=mm(b,'X');b[i]='';if(v>bv){bv=v;bi=i;}}if(bi>=0)b[bi]='O';}
+function init(){b=Array(9).fill('');over=false;$('#msg').textContent='Giliran kamu';draw();}
+function draw(){$('#w').textContent=sc.w;$('#d').textContent=sc.d;$('#l').textContent=sc.l;
+$('#b').innerHTML=b.map((v,i)=>'<button data-i="'+i+'" style="aspect-ratio:1;font-size:34px;font-weight:800;color:'+(v==='X'?'#5EEAD4':'#FB7185')+'">'+v+'</button>').join('');
+$$('#b button').forEach(x=>x.onclick=()=>play(+x.dataset.i));}
+function end(){const r=win(b);if(!r)return false;over=true;if(r==='X'){sc.w++;$('#msg').textContent='Kamu menang! 🎉';}else if(r==='O'){sc.l++;$('#msg').textContent='Komputer menang';}else{sc.d++;$('#msg').textContent='Seri';}store.set('ttt',sc);vib(40);return true;}
+function play(i){if(over||b[i])return;b[i]='X';if(!end()){ai();end();}draw();}
+$('#rs').onclick=init;init();
+</script></body></html>

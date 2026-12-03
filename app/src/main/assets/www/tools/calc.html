@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="item" style="text-align:right"><div class="muted" id="ex" style="min-height:1.3em;overflow:hidden;white-space:nowrap"></div><div class="big" id="rs" style="text-align:right;font-size:30px">0</div></div>
+<div class="grid g4" id="k"></div>
+<div class="muted mt" id="hist"></div>
+<script>
+let e='',just=false,hist=store.get('hist',[]);const OPS='+−×÷';
+const keys=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='];
+$('#k').innerHTML=keys.map(k=>'<button '+(k==='='?'class="p"':'')+' style="padding:14px 0;font-size:18px">'+k+'</button>').join('');
+function ev(s){let i=0;const ex=()=>{let v=tm();while(i<s.length&&'+−'.includes(s[i])){const o=s[i++],r=tm();v=o==='+'?v+r:v-r;}return v;};
+const tm=()=>{let v=un();while(i<s.length&&'×÷'.includes(s[i])){const o=s[i++],r=un();v=o==='×'?v*r:v/r;}return v;};
+const un=()=>{if(s[i]==='−'){i++;return -un();}return nm();};
+const nm=()=>{const a=i;while(i<s.length&&/[0-9.]/.test(s[i]))i++;if(a===i)throw 0;let v=parseFloat(s.slice(a,i));while(s[i]==='%'){i++;v/=100;}return v;};
+const v=ex();if(i!==s.length)throw 0;return v;}
+const fmt=v=>{if(!isFinite(v))return 'Error';return String(parseFloat(v.toFixed(10))).replace('-','−');};
+function live(){let s=e;while(s&&OPS.includes(s.slice(-1)))s=s.slice(0,-1);let r='0';if(s){try{r=fmt(ev(s));}catch(x){r=e.match(/[0-9.]*$/)[0]||'0';}}$('#ex').textContent=e;$('#rs').textContent=(!/[+−×÷%]/.test(e.slice(1)))?(e||'0'):r;}
+function cn(){return e.match(/[0-9.]*$/)[0];}
+function press(k){
+ if(k==='C'){e='';just=false;}
+ else if(k==='⌫'){e=e.slice(0,-1);just=false;}
+ else if(k==='='){let s=e;while(s&&OPS.includes(s.slice(-1)))s=s.slice(0,-1);try{const r=fmt(ev(s));if(r!=='Error'){hist.unshift(s+' = '+r);hist=hist.slice(0,8);store.set('hist',hist);e=r;just=true;}else{e='';}}catch(x){}}
+ else if(k==='±'){const m=e.match(/^(.*?)(−?)([0-9.]+%*)$/);if(m)e=m[1]+(m[2]?'':'−')+m[3];}
+ else if(k==='%'){if(/[0-9%]$/.test(e))e+='%';}
+ else if(OPS.includes(k)){if(!e){if(k==='−')e='−';}else{just=false;if(OPS.includes(e.slice(-1))){if(e.length>1)e=e.slice(0,-1)+k;}else e+=k;}}
+ else if(k==='.'){if(just){e='0.';just=false;}else if(!cn().includes('.'))e+=cn()?'.':'0.';}
+ else{if(just){e=k;just=false;}else if(cn()==='0')e=e.slice(0,-1)+k;else e+=k;}
+ live();$('#hist').innerHTML=hist.map(esc).join('<br>');}
+$$('#k button').forEach(b=>b.onclick=()=>{press(b.textContent);vib(10);});
+$('#hist').onclick=ev2=>{};live();$('#hist').innerHTML=hist.map(esc).join('<br>');
+</script></body></html>

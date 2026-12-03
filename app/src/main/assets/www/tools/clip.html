@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="row"><input id="q" placeholder="Cari riwayat…"><button class="f0" id="cap" title="Ambil dari clipboard">⤓ Ambil</button></div>
+<div class="muted mt">Ketuk item untuk menyalin lagi. 📌 menyematkan agar tidak terhapus.</div>
+<div id="l" class="mt"></div><button class="d mt" id="clr" style="width:100%">Hapus yang tidak disematkan</button>
+<script>
+let c=[];const load=()=>{c=J(nb('getClips'),[]);render();};const save=()=>nb('setClips',JSON.stringify(c));
+function render(){const q=$('#q').value.toLowerCase();const l=c.filter(x=>x.text.toLowerCase().includes(q)).sort((a,b)=>(b.pin-a.pin)||(b.t-a.t));
+$('#l').innerHTML=l.length?l.map(x=>'<div class="item row" data-t="'+x.t+'"><div style="flex:1;word-break:break-word;max-height:4.4em;overflow:hidden" data-c>'+esc(x.text)+'</div><button class="f0" data-p>'+(x.pin?'📌':'📍')+'</button><button class="d f0" data-x>✕</button></div>').join(''):'<div class="muted c">Riwayat kosong. Salin sesuatu atau ketuk ⤓ Ambil.</div>';
+$$('#l .item').forEach(e=>{const it=c.find(x=>String(x.t)===e.dataset.t);
+$('[data-c]',e).onclick=()=>{nb('copy',it.text);toast('Disalin');};
+$('[data-p]',e).onclick=()=>{it.pin=!it.pin;save();render();};
+$('[data-x]',e).onclick=()=>{c=c.filter(x=>x!==it);save();render();};});}
+$('#q').oninput=render;$('#cap').onclick=()=>nb('captureClip');
+$('#clr').onclick=()=>{c=c.filter(x=>x.pin);save();render();};
+window.__clipChanged=load;load();
+</script></body></html>

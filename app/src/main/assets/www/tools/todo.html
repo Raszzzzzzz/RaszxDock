@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="row"><input id="in" placeholder="Tugas baru…"><button class="p f0" id="add">Tambah</button></div>
+<div class="tabs mt"><button data-f="all" class="on">Semua</button><button data-f="act">Aktif</button><button data-f="done">Selesai</button></div>
+<div id="l"></div><button class="d mt" id="clr" style="width:100%">Hapus yang selesai</button>
+<script>
+let t=store.get('todo',[]),f='all';const save=()=>store.set('todo',t);
+function render(){const l=t.filter(x=>f==='all'||(f==='act'?!x.d:x.d));
+$('#l').innerHTML=l.length?l.map(x=>'<div class="item row" data-id="'+x.id+'"><input type="checkbox" class="chk f0" '+(x.d?'checked':'')+'><span style="flex:1;'+(x.d?'text-decoration:line-through;opacity:.5':'')+'">'+esc(x.s)+'</span><button class="d f0" data-x>✕</button></div>').join(''):'<div class="muted c">Tidak ada tugas.</div>';
+$$('#l .item').forEach(e=>{const id=e.dataset.id;$('input',e).onchange=ev=>{t.find(x=>x.id===id).d=ev.target.checked;save();render();};$('[data-x]',e).onclick=()=>{t=t.filter(x=>x.id!==id);save();render();};});}
+const add=()=>{const v=$('#in').value.trim();if(!v)return;t.unshift({id:uid(),s:v,d:false});$('#in').value='';save();render();};
+$('#add').onclick=add;$('#in').onkeydown=e=>{if(e.key==='Enter')add();};
+$$('.tabs button').forEach(b=>b.onclick=()=>{f=b.dataset.f;$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render();});
+$('#clr').onclick=()=>{t=t.filter(x=>!x.d);save();render();};render();
+</script></body></html>

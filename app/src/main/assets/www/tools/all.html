@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div id="g"></div>
+<script>
+const T=J(nb('getTools'),[]);const cats=[...new Set(T.map(t=>t.cat))];
+$('#g').innerHTML=cats.map(c=>'<div class="h">'+esc(c)+'</div><div class="grid g4">'+T.filter(t=>t.cat===c).map(t=>'<button data-id="'+t.id+'" style="padding:10px 2px"><div style="font-size:22px">'+t.emoji+'</div><div class="muted" style="font-size:10.5px;line-height:1.2">'+esc(t.name)+'</div></button>').join('')+'</div>').join('');
+$$('#g button').forEach(b=>b.onclick=()=>{nb('openTool',b.dataset.id);});
+</script></body></html>

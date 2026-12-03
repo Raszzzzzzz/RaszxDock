@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="tabs"><button data-m="timer" class="on">Timer</button><button data-m="sw">Stopwatch</button><button data-m="pomo">Pomodoro</button></div>
+<div id="timer"><div class="big" id="td">00:00</div><div class="row mt"><input id="mm" type="number" min="0" placeholder="menit" value="5"><input id="ss" type="number" min="0" max="59" placeholder="detik" value="0"></div>
+<div class="grid g4 mt"><button data-p="1">1m</button><button data-p="5">5m</button><button data-p="10">10m</button><button data-p="25">25m</button></div>
+<div class="row mt"><button class="p" id="tgo">Mulai</button><button id="tstop">Berhenti</button></div></div>
+<div id="sw" hidden><div class="big" id="sd">00:00.0</div><div class="row mt"><button class="p" id="sgo">Mulai</button><button id="slap">Lap</button><button id="srst">Reset</button></div><div id="laps" class="mt muted"></div></div>
+<div id="pomo" hidden><div class="big" id="pd">25:00</div><div class="c muted" id="pl">Siap fokus</div><div class="row mt"><button class="p" id="pgo">Fokus 25m</button><button id="pbr">Istirahat 5m</button></div></div>
+<script>
+const show=m=>{['timer','sw','pomo'].forEach(x=>$('#'+x).hidden=x!==m);$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));};
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.m));
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return fmt2(Math.floor(s/60))+':'+fmt2(s%60);};
+// Timer berbasis waktu akhir: tetap benar walau panel ditutup, dan alarm lewat notifikasi sistem.
+function startTimer(sec,label){const end=Date.now()+sec*1000;store.set('end',{end,label});nb('cancelNotify',77);nb('notifyAt',77,end,label,'Waktu habis');vib();}
+function stopTimer(){store.set('end',null);nb('cancelNotify',77);}
+let fired=false;
+setInterval(()=>{const e=store.get('end',null);
+ if(e){const left=e.end-Date.now();$('#td').textContent=mmss(left);$('#pd').textContent=mmss(left);$('#pl').textContent=e.label;
+  if(left<=0&&!fired){fired=true;nb('beep');vib(400);store.set('end',null);}}
+ else{fired=false;$('#td').textContent='00:00';}
+ $('#sd').textContent=swf(cur());},200);
+$$('[data-p]').forEach(b=>b.onclick=()=>{$('#mm').value=b.dataset.p;$('#ss').value=0;});
+$('#tgo').onclick=()=>{const s=(+$('#mm').value||0)*60+(+$('#ss').value||0);if(s>0)startTimer(s,'Timer selesai');};
+$('#tstop').onclick=stopTimer;
+$('#pgo').onclick=()=>startTimer(25*60,'Fokus selesai — istirahat dulu!');$('#pbr').onclick=()=>startTimer(5*60,'Istirahat selesai!');
+const swf=ms=>{const t=Math.floor(ms/100),d=t%10,s=Math.floor(t/10)%60,m=Math.floor(t/600);return fmt2(m)+':'+fmt2(s)+'.'+d;};
+let S=store.get('sw',{run:false,start:0,acc:0,laps:[]});const sv=()=>store.set('sw',S);
+function cur(){return S.run?Date.now()-S.start:S.acc;}
+function drawSW(){$('#sd').textContent=swf(cur());$('#sgo').textContent=S.run?'Jeda':'Mulai';$('#laps').innerHTML=S.laps.map((l,i)=>'Lap '+(S.laps.length-i)+': '+swf(l)).join('<br>');}
+$('#sgo').onclick=()=>{if(S.run){S.acc=Date.now()-S.start;S.run=false;}else{S.start=Date.now()-S.acc;S.run=true;}sv();drawSW();};
+$('#slap').onclick=()=>{if(S.run){S.laps.unshift(cur());sv();drawSW();}};
+$('#srst').onclick=()=>{S={run:false,start:0,acc:0,laps:[]};sv();drawSW();};drawSW();
+</script></body></html>

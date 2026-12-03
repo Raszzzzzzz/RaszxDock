@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="row"><b id="mv">Langkah 0</b><b id="bs" class="c"></b><button class="f0" id="rs">Acak</button></div>
+<div id="b" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px auto;width:min(300px,100%)"></div><div id="msg" class="c h"></div>
+<script>
+const E=['🐶','🐱','🦊','🐼','🐸','🦁','🐵','🦄'];let c,open,lock,moves,found,best=store.get('mem',0);
+const show=()=>$('#bs').textContent=best?'Terbaik '+best:'';
+function init(){c=[...E,...E].sort(()=>Math.random()-.5).map((e,i)=>({e,i,up:false,ok:false}));open=[];lock=false;moves=0;found=0;$('#msg').textContent='';draw();show();}
+function draw(){$('#mv').textContent='Langkah '+moves;$('#b').innerHTML=c.map(x=>'<button data-i="'+x.i+'" style="aspect-ratio:1;font-size:28px;padding:0;'+(x.ok?'background:#5EEAD433;border-color:#5EEAD4':'')+'">'+(x.up||x.ok?x.e:'❔')+'</button>').join('');
+$$('#b button').forEach(b=>b.onclick=()=>flip(+b.dataset.i));}
+function flip(i){const x=c[i];if(lock||x.up||x.ok)return;x.up=true;open.push(x);draw();
+ if(open.length===2){moves++;lock=true;const[a,b]=open;
+  if(a.e===b.e){a.ok=b.ok=true;found++;open=[];lock=false;vib(20);if(found===8){$('#msg').textContent='Selesai dalam '+moves+' langkah! 🎉';if(!best||moves<best){best=moves;store.set('mem',best);}show();}draw();}
+  else setTimeout(()=>{a.up=b.up=false;open=[];lock=false;draw();},700);}}
+$('#rs').onclick=init;init();
+</script></body></html>

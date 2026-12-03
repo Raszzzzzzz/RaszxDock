@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark"><title>Raszx Dock</title>
+<link rel="stylesheet" href="css/app.css"></head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <header class="top">
+    <img class="logo" src="img/logo.png" alt="">
+    <div class="ttl"><h1>Raszx Dock</h1><small id="ver">v1.0 · by RASZXCODING</small></div>
+    <div id="pill" class="pill"><i></i><span>Mati</span></div>
+  </header>
+  <main id="views">
+    <section id="v-home" class="view active">
+      <div class="card hero">
+        <div class="ring" id="ring"><div></div></div>
+        <div class="h-t" id="hTitle">Dock mati</div>
+        <p id="hSub">Nyalakan untuk menampilkan dock di tepi layar.</p>
+        <button class="btn big primary" id="btnToggle">Nyalakan dock</button>
+      </div>
+      <div class="sec">Izin &amp; pengaturan</div>
+      <div id="perms"></div>
+    </section>
+
+    <section id="v-tools" class="view"><div class="sec">Semua alat</div><p class="note">Pakai saklar untuk menyematkan alat di dock. Tombol Buka menjalankannya sekarang.</p><div id="toolList"></div></section>
+
+    <section id="v-dock" class="view">
+      <div class="sec">Posisi &amp; tampilan</div>
+      <div class="card">
+        <div class="lab">Sisi layar</div>
+        <div class="seg" id="sideSeg"><button data-v="left">Kiri</button><button data-v="right">Kanan</button></div>
+        <div id="sl"></div>
+        <div class="lab mt">Warna aksen</div><div class="sw" id="swatches"></div>
+      </div>
+      <div class="card">
+        <div class="row"><div><b>Sembunyi otomatis</b><small>Dock mengecil jadi tab kecil saat tidak dipakai</small></div><label class="sw2"><input type="checkbox" id="autoHide"><span></span></label></div>
+        <div id="slHide"></div>
+      </div>
+      <div class="card">
+        <div class="row"><div><b>Rekam suara mikrofon</b><small>Untuk Perekam layar</small></div><label class="sw2"><input type="checkbox" id="recMic"><span></span></label></div>
+      </div>
+      <div class="sec">Urutan ikon di dock</div><div class="card" id="order"></div>
+    </section>
+
+    <section id="v-info" class="view">
+      <div class="card"><b>Raszx Dock</b><p id="about"></p></div>
+      <div class="sec">Cara pakai</div>
+      <div class="card"><ol class="steps">
+        <li>Berikan izin <b>Tampil di atas aplikasi lain</b>, lalu nyalakan dock.</li>
+        <li>Ketuk ikon di dock untuk membuka alat. Tahan ikon untuk melihat namanya.</li>
+        <li>Ketuk <b>⋯</b> untuk semua alat. Seret garis di atas dock untuk memindahkannya.</li>
+        <li>Panel alat bisa digeser lewat judul, diubah ukurannya lewat sudut kanan bawah, dan diciutkan dengan <b>–</b>.</li>
+        <li><b>Aksi cepat</b>, <b>Screenshot</b>, dan <b>Scan teks</b> butuh layanan aksesibilitas (opsional).</li>
+      </ol></div>
+      <div class="sec">Saran pengembangan</div>
+      <div class="card"><ul class="steps"><li>Auto-clicker dan perekam gestur</li><li>Profil dock per aplikasi (dock berubah mengikuti app yang dibuka)</li><li>Pemotret &amp; anotasi screenshot</li><li>Text expander (singkatan jadi kalimat)</li><li>Monitor baterai, suhu, dan RAM mengambang</li><li>Pengukur layar dan pemilih warna dari layar</li><li>Catatan tempel (sticky note) yang menempel di layar</li><li>Cadangan dan pemulihan data</li></ul></div>
+    </section>
+  </main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="toast"></div>
+<script src="js/app.js"></script>
+</body></html>

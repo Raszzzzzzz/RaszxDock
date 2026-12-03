@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<select id="cat"></select>
+<input id="v" type="number" class="mt" value="1" inputmode="decimal">
+<div class="row mt"><select id="a"></select><button class="f0" id="sw">⇄</button><select id="b"></select></div>
+<div class="item mt c"><div class="muted">Hasil</div><div class="big" id="out" style="font-size:26px;word-break:break-all">0</div><button id="cp" class="mt">Salin</button></div>
+<script>
+const U={'Panjang':{m:1,km:1000,cm:.01,mm:.001,inci:.0254,kaki:.3048,yard:.9144,mil:1609.344},
+'Berat':{kg:1,g:.001,mg:1e-6,ton:1000,pon:.45359237,ons:.0283495},
+'Volume':{L:1,mL:.001,'m³':1000,galon:3.785411784,cangkir:.2365882365,sdm:.0147868},
+'Luas':{'m²':1,'km²':1e6,'cm²':1e-4,hektar:1e4,'ft²':.09290304,acre:4046.8564},
+'Kecepatan':{'m/s':1,'km/j':1/3.6,'mil/j':.44704,knot:.514444},
+'Data':{B:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},
+'Waktu':{detik:1,menit:60,jam:3600,hari:86400,minggu:604800},
+'Suhu':{'°C':0,'°F':0,K:0}};
+const cat=$('#cat'),a=$('#a'),b=$('#b');cat.innerHTML=Object.keys(U).map(c=>'<option>'+c+'</option>').join('');
+function units(){const u=Object.keys(U[cat.value]);a.innerHTML=b.innerHTML=u.map(x=>'<option>'+x+'</option>').join('');b.selectedIndex=Math.min(1,u.length-1);calc();}
+function temp(v,f,t){let c=f==='°C'?v:f==='°F'?(v-32)*5/9:v-273.15;return t==='°C'?c:t==='°F'?c*9/5+32:c+273.15;}
+function calc(){const v=parseFloat($('#v').value);if(isNaN(v)){$('#out').textContent='0';return;}let r;
+if(cat.value==='Suhu')r=temp(v,a.value,b.value);else{const t=U[cat.value];r=v*t[a.value]/t[b.value];}
+$('#out').textContent=String(parseFloat(r.toPrecision(10)));}
+cat.onchange=units;[a,b,$('#v')].forEach(e=>e.oninput=calc);a.onchange=b.onchange=calc;
+$('#sw').onclick=()=>{const x=a.selectedIndex;a.selectedIndex=b.selectedIndex;b.selectedIndex=x;calc();};
+$('#cp').onclick=()=>{copy($('#out').textContent);toast('Disalin');};units();
+</script></body></html>

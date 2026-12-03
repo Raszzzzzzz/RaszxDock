@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div id="s"></div><div class="muted mt">Volume dering bisa ditolak jika mode Jangan Ganggu aktif.</div>
+<script>
+const L=[['music','🎵 Media'],['ring','📞 Dering'],['alarm','⏰ Alarm'],['notif','🔔 Notifikasi']];
+$('#s').innerHTML=L.map(l=>'<div class="item"><div class="row"><span>'+l[1]+'</span><b class="f0" id="v_'+l[0]+'">0%</b></div><input type="range" id="r_'+l[0]+'" min="0" max="100" class="mt"></div>').join('');
+L.forEach(l=>{const r=$('#r_'+l[0]),v=$('#v_'+l[0]);const f=range(r);r.value=nb('getVolume',l[0])||0;f();v.textContent=r.value+'%';
+r.oninput=()=>{v.textContent=r.value+'%';const x=nb('setVolume',l[0],+r.value);if(typeof x==='string'&&x.startsWith('error')){toast(x.replace(/^error:\s*/,''));}};});
+</script></body></html>

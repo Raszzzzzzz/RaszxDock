@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="item"><div class="row"><span>🌙 Filter gelap</span><b class="f0" id="v">0%</b></div><input type="range" id="r" min="0" max="75" class="mt"></div>
+<div class="muted">Menggelapkan layar di atas batas kecerahan sistem (maksimal 75%). Geser ke 0 untuk mematikan.</div>
+<div class="grid g4 mt"><button data-d="0">Mati</button><button data-d="20">20%</button><button data-d="40">40%</button><button data-d="60">60%</button></div>
+<script>
+const r=$('#r'),f=range(r);r.value=nb('getDim')||0;f();$('#v').textContent=r.value+'%';
+const set=v=>{r.value=v;f();$('#v').textContent=v+'%';nb('setDim',+v);};
+r.oninput=()=>set(r.value);$$('[data-d]').forEach(b=>b.onclick=()=>set(b.dataset.d));
+</script></body></html>

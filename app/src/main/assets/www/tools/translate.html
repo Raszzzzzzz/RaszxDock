@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<textarea id="t" rows="5" placeholder="Tulis atau tempel teks…"></textarea>
+<div class="row mt"><select id="l"><option value="id">Indonesia</option><option value="en">Inggris</option><option value="ja">Jepang</option><option value="ko">Korea</option><option value="zh-CN">Mandarin</option><option value="ar">Arab</option><option value="es">Spanyol</option><option value="fr">Prancis</option><option value="de">Jerman</option><option value="ru">Rusia</option></select><button class="p f0" id="go">Terjemahkan</button></div>
+<div class="muted mt">Hasil dibuka di jendela Google Translate (butuh internet).</div>
+<script>
+$('#l').value=store.get('lang','id');
+$('#go').onclick=()=>{const x=$('#t').value.trim();if(!x)return toast('Isi teks dulu');store.set('lang',$('#l').value);nb('openSite','https://translate.google.com/?sl=auto&tl='+$('#l').value+'&op=translate&text='+encodeURIComponent(x),'Terjemah',false);};
+</script></body></html>

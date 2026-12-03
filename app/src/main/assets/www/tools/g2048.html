@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="row"><b id="sc">Skor 0</b><b id="bs" class="c">Terbaik 0</b><button class="f0" id="rs">Baru</button></div>
+<div id="b" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#1e293b;padding:6px;border-radius:12px;margin:8px auto;width:min(300px,100%);aspect-ratio:1;touch-action:none"></div>
+<div class="grid g3" style="width:min(180px,100%);margin:0 auto"><span></span><button data-m="0">▲</button><span></span><button data-m="3">◀</button><button data-m="1">▼</button><button data-m="2">▶</button></div>
+<div id="msg" class="c h"></div>
+<script>
+const C={0:'#334155',2:'#e2e8f0',4:'#fde68a',8:'#fdba74',16:'#fb923c',32:'#f87171',64:'#ef4444',128:'#fde047',256:'#facc15',512:'#a3e635',1024:'#4ade80',2048:'#5EEAD4'};
+let g,score,best=store.get('b2048',0),over=false;$('#bs').textContent='Terbaik '+best;
+function add(){const e=[];g.forEach((v,i)=>{if(!v)e.push(i);});if(e.length)g[e[Math.floor(Math.random()*e.length)]]=Math.random()<.9?2:4;}
+function init(){g=Array(16).fill(0);score=0;over=false;add();add();draw();}
+function draw(){$('#b').innerHTML=g.map(v=>'<div style="display:grid;place-items:center;border-radius:8px;font-weight:800;font-size:'+(v>=1024?18:v>=128?22:26)+'px;background:'+(C[v]||'#5EEAD4')+';color:'+(v>4?'#fff':'#0B1020')+'">'+(v||'')+'</div>').join('');
+$('#sc').textContent='Skor '+score;if(score>best){best=score;store.set('b2048',best);$('#bs').textContent='Terbaik '+best;}
+$('#msg').textContent=over?'Game over':g.includes(2048)?'Kamu menang! 🎉':'';}
+function slide(line){const a=line.filter(x=>x);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;score+=a[i];a.splice(i+1,1);}while(a.length<4)a.push(0);return a;}
+function move(d){if(over)return;const o=g.join();
+ for(let i=0;i<4;i++){let idx=[0,1,2,3].map(j=>d===0?j*4+i:d===1?(3-j)*4+i:d===2?i*4+(3-j):i*4+j);const r=slide(idx.map(k=>g[k]));idx.forEach((k,j)=>g[k]=r[j]);}
+ if(g.join()!==o){add();vib(8);}
+ const can=g.includes(0)||g.some((v,i)=>(i%4<3&&v===g[i+1])||(i<12&&v===g[i+4]));if(!can)over=true;draw();}
+$$('[data-m]').forEach(b=>b.onclick=()=>move(+b.dataset.m));$('#rs').onclick=init;
+let sx,sy;const bd=$('#b');bd.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;};
+bd.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<15&&Math.abs(dy)<15)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?2:3):(dy>0?1:0));};
+init();
+</script></body></html>

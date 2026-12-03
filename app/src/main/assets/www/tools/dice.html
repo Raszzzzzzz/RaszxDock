@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="tabs"><button data-m="d" class="on">🎲 Dadu</button><button data-m="c">🪙 Koin</button><button data-m="n">🔢 Acak</button></div>
+<div id="d"><div class="row"><span>Jumlah dadu</span><select id="cnt" class="f0" style="width:80px"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div id="dv" class="c" style="font-size:54px;min-height:80px;margin:12px 0;word-break:break-all"></div><div class="c h" id="ds"></div><button class="p" id="rd" style="width:100%">Lempar</button></div>
+<div id="c" hidden><div id="cv" class="c" style="font-size:80px;margin:14px 0">🪙</div><div class="c h" id="cs">Lempar koin</div><button class="p" id="rc" style="width:100%">Lempar</button></div>
+<div id="n" hidden><div class="row"><input id="lo" type="number" value="1"><input id="hi" type="number" value="100"></div><div class="big mt" id="nv">—</div><button class="p mt" id="rn" style="width:100%">Acak</button></div>
+<script>
+$$('.tabs button').forEach(b=>b.onclick=()=>{['d','c','n'].forEach(x=>$('#'+x).hidden=x!==b.dataset.m);$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));});
+const F=['⚀','⚁','⚂','⚃','⚄','⚅'];
+$('#rd').onclick=()=>{const n=+$('#cnt').value;const r=Array.from({length:n},()=>1+Math.floor(Math.random()*6));$('#dv').textContent=r.map(x=>F[x-1]).join(' ');$('#ds').textContent='Total: '+r.reduce((a,b)=>a+b,0);vib(30);};
+$('#rc').onclick=()=>{const h=Math.random()<.5;$('#cv').textContent=h?'🙂':'🔢';$('#cs').textContent=h?'Kepala':'Ekor';vib(30);};
+$('#rn').onclick=()=>{let a=Math.floor(+$('#lo').value),b=Math.floor(+$('#hi').value);if(a>b)[a,b]=[b,a];$('#nv').textContent=a+Math.floor(Math.random()*(b-a+1));vib(20);};
+</script></body></html>

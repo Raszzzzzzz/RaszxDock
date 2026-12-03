@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Raszx Dock</string>
+    <string name="a11y_desc">Opsional. Dipakai untuk Aksi cepat (Home, Kembali, Recent, Kunci layar, Screenshot) dan Scan teks di layar. Teks hanya dibaca saat kamu memakai Scan dan tidak dikirim ke mana pun kecuali kamu memilih mencarinya.</string>
+</resources>

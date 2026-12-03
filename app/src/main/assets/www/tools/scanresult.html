@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<textarea id="t" style="height:42vh"></textarea>
+<div class="grid g2 mt"><button class="p" id="cp">📋 Salin</button><button id="sg">🔎 Cari Google</button><button id="tr">🈂 Terjemahkan</button><button id="ai">🤖 Tanya AI</button></div>
+<div class="muted mt">Teks bisa diedit dulu sebelum dipakai.</div>
+<script>
+const t=$('#t');t.value=nb('getScanText')||'';const q=()=>encodeURIComponent(t.value.trim());
+$('#cp').onclick=()=>{copy(t.value);toast('Disalin');};
+$('#sg').onclick=()=>nb('openSite','https://www.google.com/search?q='+q(),'Google',false);
+$('#tr').onclick=()=>nb('openSite','https://translate.google.com/?sl=auto&tl=id&op=translate&text='+q(),'Terjemah',false);
+$('#ai').onclick=()=>nb('openSite','https://www.google.com/search?udm=50&q='+q(),'Google AI',false);
+</script></body></html>

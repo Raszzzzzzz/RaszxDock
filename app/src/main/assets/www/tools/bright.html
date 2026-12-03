@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="item"><div class="row"><span>☀️ Kecerahan</span><b class="f0" id="v">0%</b></div><input type="range" id="r" min="1" max="100" class="mt"></div>
+<div id="warn" class="item" hidden><div class="muted">Butuh izin "Ubah setelan sistem".</div><button class="p mt" id="perm" style="width:100%">Beri izin</button></div>
+<script>
+const r=$('#r'),f=range(r);r.value=nb('getBrightness')||50;f();$('#v').textContent=r.value+'%';
+const chk=()=>{$('#warn').hidden=!!nb('canWrite');};chk();setInterval(chk,2000);
+r.oninput=()=>{$('#v').textContent=r.value+'%';const x=nb('setBrightness',+r.value);if(typeof x==='string'&&x.startsWith('error'))$('#warn').hidden=false;};
+$('#perm').onclick=()=>{nb('requestWrite');};
+</script></body></html>

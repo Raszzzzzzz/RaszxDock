@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="grid g3" id="g"></div>
+<div class="h mt">Perangkat</div>
+<div class="grid g3"><button id="tor">🔦 Senter</button><button id="awk">☕ Layar nyala</button><button id="rec">⏺ Rekam</button></div>
+<div class="muted mt">Tombol sistem butuh layanan aksesibilitas (aktifkan di aplikasi utama).</div>
+<script>
+const A=[['🏠','Home','home'],['◀','Kembali','back'],['▣','Recent','recents'],['🔔','Notifikasi','notifications'],['⚙','Setelan cepat','quick'],['⏻','Daya','power'],['🔒','Kunci','lock'],['📸','Screenshot','shot']];
+$('#g').innerHTML=A.map(a=>'<button data-a="'+a[2]+'" style="padding:14px 4px"><div style="font-size:24px">'+a[0]+'</div><div class="muted">'+a[1]+'</div></button>').join('');
+$$('#g button').forEach(b=>b.onclick=()=>{vib(10);const a=b.dataset.a;const r=a==='shot'?nb('screenshot'):nb('global',a);if(typeof r==='string'&&r.startsWith('error'))toast(r.replace(/^error:\s*/,''));});
+const st=()=>{$('#tor').classList.toggle('on',!!nb('isTorch'));$('#awk').classList.toggle('on',!!nb('isAwake'));$('#rec').classList.toggle('on',!!nb('isRecording'));};
+$('#tor').onclick=()=>{nb('torch',!nb('isTorch'));setTimeout(st,300);};
+$('#awk').onclick=()=>{nb('setAwake',!nb('isAwake'));setTimeout(st,300);};
+$('#rec').onclick=()=>{nb('toggleRecord');setTimeout(st,1500);};
+st();setInterval(st,1500);
+</script></body></html>

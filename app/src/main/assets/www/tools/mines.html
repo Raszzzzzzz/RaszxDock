@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="row"><b id="fl">💣 10</b><b id="tm" class="c">0 dtk</b><button class="f0" id="rs">Baru</button></div>
+<div class="row mt"><button id="mode">⛏ Gali</button><span class="muted f0" style="flex:none">Ketuk mode untuk ganti ke 🚩</span></div>
+<div id="b" style="display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:10px auto;width:min(300px,100%)"></div><div id="msg" class="c h"></div>
+<script>
+const R=9,C=9,M=10;let g,st,flag=false,t0,tick,left;
+function init(){g=Array.from({length:R*C},()=>({m:false,o:false,f:false,n:0}));st='ready';left=M;clearInterval(tick);$('#tm').textContent='0 dtk';$('#msg').textContent='';draw();}
+const nb2=i=>{const r=Math.floor(i/C),c=i%C,o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const y=r+a,x=c+b;if(y>=0&&y<R&&x>=0&&x<C)o.push(y*C+x);}return o;};
+function seed(safe){let n=0;while(n<M){const i=Math.floor(Math.random()*R*C);if(g[i].m||i===safe||nb2(safe).includes(i))continue;g[i].m=true;n++;}g.forEach((x,i)=>x.n=nb2(i).filter(k=>g[k].m).length);}
+function draw(){$('#fl').textContent='💣 '+left;const col=['','#60a5fa','#4ade80','#f87171','#a78bfa','#fb923c','#22d3ee','#fff','#94a3b8'];
+$('#b').innerHTML=g.map((x,i)=>'<button data-i="'+i+'" style="aspect-ratio:1;padding:0;font-size:15px;font-weight:800;color:'+(col[x.n]||'#fff')+';'+(x.o?'background:#0f172a;border-color:transparent':'')+'">'+(x.f?'🚩':x.o?(x.m?'💥':(x.n||'')):'')+'</button>').join('');
+$$('#b button').forEach(b=>{const i=+b.dataset.i;b.onclick=()=>tap(i);});}
+function reveal(i){const x=g[i];if(x.o||x.f)return;x.o=true;if(!x.n&&!x.m)nb2(i).forEach(reveal);}
+function tap(i){if(st==='lost'||st==='won')return;const x=g[i];
+ if(flag){if(x.o)return;x.f=!x.f;left+=x.f?-1:1;vib(10);draw();return;}
+ if(x.f||x.o)return;
+ if(st==='ready'){seed(i);st='play';t0=Date.now();tick=setInterval(()=>$('#tm').textContent=Math.floor((Date.now()-t0)/1000)+' dtk',500);}
+ if(x.m){g.forEach(y=>{if(y.m)y.o=true;});st='lost';clearInterval(tick);$('#msg').textContent='Kena ranjau 💥';vib(150);}
+ else{reveal(i);if(g.every(y=>y.m||y.o)){st='won';clearInterval(tick);$('#msg').textContent='Kamu menang! 🎉';}}
+ draw();}
+$('#mode').onclick=e=>{flag=!flag;e.target.textContent=flag?'🚩 Bendera':'⛏ Gali';};$('#rs').onclick=init;init();
+</script></body></html>

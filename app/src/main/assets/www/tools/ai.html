@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<textarea id="t" rows="3" placeholder="Pertanyaan (opsional, untuk Google AI)"></textarea>
+<div id="l" class="mt"></div>
+<script>
+const S=[['✨','Google AI Mode',q=>'https://www.google.com/search?udm=50&q='+encodeURIComponent(q||'halo')],['💎','Gemini',()=>'https://gemini.google.com/app'],['💬','ChatGPT',()=>'https://chatgpt.com'],['🧡','Claude',()=>'https://claude.ai/new'],['🪟','Copilot',()=>'https://copilot.microsoft.com'],['🔭','Perplexity',()=>'https://www.perplexity.ai']];
+$('#l').innerHTML=S.map((s,i)=>'<div class="item row" data-i="'+i+'"><span class="f0" style="font-size:22px">'+s[0]+'</span><b>'+s[1]+'</b><button class="p f0">Buka</button></div>').join('');
+$$('#l .item').forEach(e=>e.onclick=()=>{const s=S[+e.dataset.i];nb('openSite',s[2]($('#t').value.trim()),s[1],false);});
+</script></body></html>

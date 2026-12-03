@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div class="h">Situs saya</div><div id="l"></div>
+<div class="h">Tambah cepat</div><div id="pr" class="row" style="flex-wrap:wrap"></div>
+<div class="h">Atau isi sendiri</div>
+<input id="n" placeholder="Nama (mis. TikTok)"><input id="u" class="mt" placeholder="Alamat (mis. tiktok.com)" inputmode="url">
+<label class="row mt" style="justify-content:flex-start"><input type="checkbox" id="d" class="chk f0"><span class="muted" style="flex:none">Mode desktop (WhatsApp Web dll)</span></label>
+<button class="p mt" id="add" style="width:100%">Tambah situs</button>
+<script>
+const PR=[['TikTok','https://www.tiktok.com',0],['WhatsApp','https://web.whatsapp.com',1],['YouTube','https://m.youtube.com',0],['Instagram','https://www.instagram.com',0],['Telegram','https://web.telegram.org/a/',1],['Facebook','https://m.facebook.com',0],['X','https://x.com',0],['Google','https://www.google.com',0]];
+let s=store.get('sites',[]);const save=()=>store.set('sites',s);
+function render(){$('#l').innerHTML=s.length?s.map(x=>'<div class="item row" data-id="'+x.id+'"><div style="flex:1;min-width:0"><b>'+esc(x.name)+'</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.url)+(x.d?' · desktop':'')+'</div></div><button class="p f0" data-o>Buka</button><button class="d f0" data-x>✕</button></div>').join(''):'<div class="muted">Belum ada situs.</div>';
+$$('#l .item').forEach(e=>{const x=s.find(v=>v.id===e.dataset.id);$('[data-o]',e).onclick=()=>nb('openSite',x.url,x.name,!!x.d);$('[data-x]',e).onclick=()=>{s=s.filter(v=>v!==x);save();render();};});}
+function add(n,u,d){u=(u||'').trim();if(!u)return toast('Isi alamat dulu');if(!/^https?:\/\//i.test(u))u='https://'+u;let h;try{h=new URL(u).hostname.replace(/^www\./,'');}catch(e){return toast('Alamat tidak valid');}
+if(s.some(v=>v.url===u))return toast('Sudah ada');s.push({id:uid(),name:(n||'').trim()||h,url:u,d:!!d});save();render();}
+$('#pr').innerHTML=PR.map((p,i)=>'<button data-i="'+i+'" class="f0">'+p[0]+'</button>').join('');
+$$('#pr button').forEach(b=>b.onclick=()=>{const p=PR[+b.dataset.i];add(p[0],p[1],p[2]);});
+$('#add').onclick=()=>{add($('#n').value,$('#u').value,$('#d').checked);$('#n').value=$('#u').value='';};render();
+</script></body></html>

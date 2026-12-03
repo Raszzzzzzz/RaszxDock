@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="common.css"><script src="common.js"></script></head><body>
+<div id="list"><div class="row"><input id="q" placeholder="Cari catatan…"><button class="p f0" id="new">+ Baru</button></div><div id="items" class="mt"></div></div>
+<div id="ed" hidden><div class="row"><button class="f0" id="back">‹ Kembali</button><button class="f0" id="cp">Salin</button><button class="d f0" id="del">Hapus</button></div><textarea id="tx" class="mt" placeholder="Tulis catatan…" style="height:calc(100vh - 80px)"></textarea></div>
+<script>
+let notes=store.get('notes',[]),cur=null;const save=()=>store.set('notes',notes);
+function render(){const q=$('#q').value.toLowerCase();const l=notes.filter(n=>n.text.toLowerCase().includes(q)).sort((a,b)=>b.t-a.t);
+$('#items').innerHTML=l.length?l.map(n=>'<div class="item" data-id="'+n.id+'"><b>'+esc(n.text.split('\n')[0]||'(kosong)')+'</b><div class="muted">'+esc(n.text.split('\n').slice(1).join(' ').slice(0,70))+'</div><div class="muted">'+new Date(n.t).toLocaleString('id-ID')+'</div></div>').join(''):'<div class="muted c">Belum ada catatan.</div>';
+$$('#items .item').forEach(e=>e.onclick=()=>openNote(e.dataset.id));}
+function openNote(id){cur=notes.find(n=>n.id===id);$('#tx').value=cur.text;$('#list').hidden=true;$('#ed').hidden=false;}
+function closeNote(){if(cur&&!cur.text.trim())notes=notes.filter(n=>n!==cur);save();cur=null;$('#ed').hidden=true;$('#list').hidden=false;render();}
+$('#new').onclick=()=>{const n={id:uid(),text:'',t:Date.now()};notes.push(n);save();openNote(n.id);$('#tx').focus();};
+$('#tx').oninput=e=>{cur.text=e.target.value;cur.t=Date.now();save();};
+$('#back').onclick=closeNote;$('#cp').onclick=()=>{copy(cur.text);toast('Disalin');};
+$('#del').onclick=()=>{notes=notes.filter(n=>n!==cur);cur=null;save();$('#ed').hidden=true;$('#list').hidden=false;render();};
+$('#q').oninput=render;render();
+</script></body></html>
